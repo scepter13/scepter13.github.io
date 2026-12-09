@@ -187,7 +187,7 @@ const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let logs=load(LS.logs,[]);if(!Array.isArray(logs))logs=[];
 let cfg=load(LS.cfg,null),sess=load(LS.sess,null),cursor=load(LS.cur,0)||0;
 let prof=load(LS.prof,null);if(!prof||typeof prof!=='object')prof={birth:null,vax:{},u:0,dirty:false};if(!prof.vax)prof.vax={};
-function profChanged(){prof.u=Date.now();prof.dirty=true;store(LS.prof,prof);render();syncSoon()}
+function profChanged(){prof.u=Math.max(Date.now(),(prof.u||0)+1);prof.dirty=true;store(LS.prof,prof);render();syncSoon()}
 const uuid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:r&3|8).toString(16)});
 function save(){
   const old=Date.now()-120*DAY;                               // keep the phone light: old, already-sent records are dropped here (they stay on the server)
@@ -230,10 +230,10 @@ function guide(){
 }
 const VAX=[[0,['BCG','B형간염 1차']],[1,['B형간염 2차']],
   [2,['DTaP 1차','폴리오 1차','Hib 1차','폐렴구균 1차','로타바이러스 1차']],[4,['DTaP 2차','폴리오 2차','Hib 2차','폐렴구균 2차','로타바이러스 2차']],
-  [6,['DTaP 3차','폴리오 3차','Hib 3차','폐렴구균 3차','B형간염 3차','로타바이러스 3차','독감']],
-  [12,['MMR 1차','수두','Hib 4차','폐렴구균 4차','A형간염 1차','일본뇌염 1차']],[15,['DTaP 4차']],[18,['A형간염 2차']]];
+  [6,['DTaP 3차','폴리오 3차','Hib 3차','폐렴구균 3차','B형간염 3차','로타바이러스 3차(로타텍만)','독감(매년, 첫해 2회)']],
+  [12,['MMR 1차','수두','Hib 4차','폐렴구균 4차','A형간염 1차','일본뇌염 1차','일본뇌염 2차(사백신만)']],[15,['DTaP 4차']],[18,['A형간염 2차']],[24,['일본뇌염 3차(사백신) 또는 2차(생백신)']],[48,['DTaP 5차','폴리오 4차','MMR 2차','일본뇌염 4차(사백신, 만 6세)']]];
 const addMonths=(iso,m)=>{const d=new Date(iso+'T00:00');d.setMonth(d.getMonth()+m);return d.getTime()};
-const vaxName=m=>m?m+'개월':'출생';
+const vaxName=m=>!m?'출생':m>=48?'만 4~6세':m+'개월',vaxTitle=m=>!m?'출생 후 4주 안':m>=48?'만 4~6세':m+'개월 무렵';
 function nextVax(){if(!prof.birth)return null;for(const [m,ns] of VAX){const left=ns.filter((_,i)=>!prof.vax[m+'-'+i]);
   if(left.length){const due=addMonths(prof.birth,m);return {m,due,left,days:Math.round((due-dayStart())/DAY)}}}return null}
 const around=ms=>{const d=new Date(ms),x=d.getDate();return `${d.getMonth()+1}월 ${x<=10?'초':x<=20?'중순':'말'}쯤`};
@@ -410,9 +410,9 @@ function vax(){
     +(prof.birth?'':'<p class="note" style="color:var(--ok);margin:0 2px 12px">설정 탭에서 태어난 날을 넣으면 시기를 알려 드려요.</p>')
     +VAX.map(([m,ns])=>{const all=ns.every((_,i)=>prof.vax[m+'-'+i]),cur=nx&&nx.m===m;
       const st=all?'<em style="color:var(--ok)">완료</em>':cur&&nx.days<=14?`<em style="color:var(--pee)">${nx.days>0?'곧':'지금쯤'}</em>`:'';
-      return `<div class="box${cur?' cur':''}"><h3><b>${m?m+'개월 무렵':'출생 직후'}</b><time>${m&&prof.birth?around(addMonths(prof.birth,m)):''}</time>${st}</h3>
+      return `<div class="box${cur?' cur':''}"><h3><b>${vaxTitle(m)}</b><time>${m&&m<48&&prof.birth?around(addMonths(prof.birth,m)):''}</time>${st}</h3>
         <div class="vx">${ns.map((n,i)=>`<button data-vx="${m}-${i}" aria-pressed="${!!prof.vax[m+'-'+i]}">${ICON.check}${n}</button>`).join('')}</div></div>`}).join('')
-    +'<p class="note">맞은 백신을 누르면 완료로 바뀌어요. 백신 종류는 예시라서 소아과나 예방접종도우미에서 확인하세요.</p>';
+    +'<p class="note">맞은 백신을 누르면 완료로 바뀌어요. 로타바이러스·일본뇌염은 백신 종류에 따라 횟수가 달라요. 해당 없는 칸은 눌러서 넘기면 돼요. 정확한 일정은 소아과나 예방접종도우미(nip.kdca.go.kr)에서 확인하세요.</p>';
 }
 $('vVax').addEventListener('click',e=>{const b=e.target.closest('[data-vx]');if(!b)return;const k=b.dataset.vx;if(prof.vax[k])delete prof.vax[k];else prof.vax[k]=1;profChanged();vax()});
 
