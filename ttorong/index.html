@@ -283,16 +283,18 @@ function hideToast(){clearTimeout(toastT);toastFor=null;$('toast').classList.rem
 const drop=l=>()=>{l.gone=true;touch(l)};
 
 // ---------- recording ----------
-function instant(k){const l=add({kind:k});toast(k,`${T[k].n} 기록`,`${hm(l.t)} · 오늘 ${nth(k)}번째`+(active('sleep')?' · 자는 중':''),drop(l))}
-function feedF(ml){const l=add({kind:'feed',mode:'F',ml});const g=guide();toast('feed',`분유 ${ml}ml`,`오늘 ${g.fed}ml`+(g.daily?` / 권장 약 ${g.daily}ml`:''),drop(l))}
-function feedStart(mode){const l=add({kind:'feed',mode,end:null});toast('feed',`${MODE[mode]} 시작`,'끝나면 수유를 다시 눌러 주세요',drop(l))}
+function instant(k){const l=add({kind:k});toast(k,`${T[k].n} 기록`,`${hm(l.t)} · 오늘 ${nth(k)}번째`+(active('sleep')?' · 자는 중':''),drop(l));
+  say(k==='bath'?'bath':(k==='pee'||k==='poo')?(nth(k)<=12?`${k}_${nth(k)}`:k):null)}
+function feedF(ml){const l=add({kind:'feed',mode:'F',ml});const g=guide();toast('feed',`분유 ${ml}ml`,`오늘 ${g.fed}ml`+(g.daily?` / 권장 약 ${g.daily}ml`:''),drop(l));say(ml>=40&&ml<=200&&ml%10===0?`formula_${ml}`:null,`분유 ${ml}ml 기록했어요. 오늘 모두 ${g.fed}ml예요`)}
+function feedStart(mode){const l=add({kind:'feed',mode,end:null});toast('feed',`${MODE[mode]} 시작`,'끝나면 수유를 다시 눌러 주세요',drop(l));say('feed_start')}
 function endLong(k){const l=active(k);if(!l)return;l.end=Date.now();touch(l);changed();const d=dur(l.end-l.t);
-  toast(k,k==='feed'?`${MODE[l.mode]||'수유'} ${d}`:`${d} 잤어요`,`${hm(l.t)} ~ ${hm(l.end)}`,()=>{l.end=null;touch(l)})}
+  toast(k,k==='feed'?`${MODE[l.mode]||'수유'} ${d}`:`${d} 잤어요`,`${hm(l.t)} ~ ${hm(l.end)}`,()=>{l.end=null;touch(l)});say(k==='feed'?'feed_end':'sleep_end')}
 function sleepStart(){const l=add({kind:'sleep',end:null});toast('sleep','잠들었어요',hm(l.t)+'부터',drop(l))}
-function valueRec(k,v){const l=add({kind:k,v});if(k==='weight'){const g=guide();toast(k,`몸무게 ${v.toFixed(1)}kg`,g.daily?`하루 권장 분유 약 ${g.daily}ml`:hm(l.t),drop(l));return}
-  toast(k,k==='temp'?`체온 ${v.toFixed(1)}°`:`몸무게 ${v.toFixed(1)}kg`,k==='temp'&&v>=38?(prof.birth&&guide().mo<3?'38도 이상이에요. 생후 3개월 전에는 바로 소아과에 연락하세요':'38도 이상이에요. 걱정되면 소아과에 문의하세요'):k==='temp'&&v>=37.5?'조금 높아요. 잠시 뒤 한 번 더 재 보세요':hm(l.t),drop(l))}
+function valueRec(k,v){const l=add({kind:k,v});if(k==='weight'){const g=guide();toast(k,`몸무게 ${v.toFixed(1)}kg`,g.daily?`하루 권장 분유 약 ${g.daily}ml`:hm(l.t),drop(l));say('weight');return}
+  toast(k,k==='temp'?`체온 ${v.toFixed(1)}°`:`몸무게 ${v.toFixed(1)}kg`,k==='temp'&&v>=38?(prof.birth&&guide().mo<3?'38도 이상이에요. 생후 3개월 전에는 바로 소아과에 연락하세요':'38도 이상이에요. 걱정되면 소아과에 문의하세요'):k==='temp'&&v>=37.5?'조금 높아요. 잠시 뒤 한 번 더 재 보세요':hm(l.t),drop(l));
+  if(k==='temp')say(v>=38?(prof.birth&&guide().mo<3?'temp_hot_u3':'temp_hot'):v>=37.5?'temp_warn':v>=36?'temp_'+Math.round(v*10):null,`체온 ${v.toFixed(1)}도, 기록했어요`)}
 function medRec(name){const prev=live().filter(l=>l.kind==='med'&&l.name===name).sort((a,b)=>b.t-a.t)[0],l=add({kind:'med',name});
-  toast('med',name,prev?`지난번은 ${ago(l.t-prev.t)}`:hm(l.t),drop(l))}
+  toast('med',name,prev?`지난번은 ${ago(l.t-prev.t)}`:hm(l.t),drop(l));say({'해열제':'med_fever','비타민D':'med_vitd','유산균':'med_probiotic','기타 약':'med','약':'med'}[name]||null,`${name} 먹인 것 기록했어요`+(prev?`. 지난번은 ${ago(l.t-prev.t)}이에요`:''))}
 
 // ---------- the card that asks a little more ----------
 function openCard(k,title,build){const c=$('card');c.style.setProperty('--c',T[k].c);c.innerHTML=`<h2>${ICON[k]}${esc(title)}</h2>`;build(c);c.classList.add('on');$('veil').classList.add('on');hideToast()}
@@ -498,6 +500,71 @@ async function sync(){
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(sync,400)}
 
+// kept server voices: past ~200 MB (about 1000 lines) the oldest go, so it stays small even if the page is never closed
+async function vTidy(c){try{const ks=await c.keys();if(ks.length>1000)for(const k of ks.slice(0,ks.length-900))await c.delete(k)}catch(e){}}
+// ---------- voice: saved lines first, then the server function `tts`, then the phone's own voice ----------
+// Off by default (a phone may be used where it should stay quiet). Turn it on in settings.
+const VOICE_V='2';                                            // change together with Speaker.version in the iPad app when the voice changes
+let voiceOn=load('tt-voice-v1',false),vPh=null,vById={},vOff=0,vAudio=null;
+async function vLoad(){if(vPh)return;try{const r=await fetch('voice/phrases.json');vPh=(await r.json()).phrases||[]}catch(e){vPh=[]}vById=Object.fromEntries(vPh.map(p=>[p.id,p]))}
+const vHash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const vEl=new Audio();                                         // one player, unlocked by the first touch (phones refuse sound that does not start from a touch)
+addEventListener('pointerdown',()=>{if(!vEl.dataset.u){vEl.dataset.u=1;vEl.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';vEl.play().catch(()=>{})}},{once:true,passive:true});
+async function vPlay(blob){try{vEl.pause();const old=vEl.src;vEl.src=URL.createObjectURL(blob);vEl.volume=.9;if(old.startsWith('blob:'))URL.revokeObjectURL(old);await vEl.play();return true}catch(e){return false}}
+async function vFile(url){const r=await fetch(url);if(!r.ok||!/audio/.test(r.headers.get('content-type')||''))return false;return vPlay(await r.blob())}
+function vBuiltIn(t){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.volume=.9;speechSynthesis.speak(u)}catch(e){}}
+async function vDynamic(text,emo,inten,fb){
+  let cache=null,req=null;
+  try{cache=await caches.open('ttorong-tts-v1');req=new Request('tts-cache/'+await vHash(VOICE_V+'|'+text+'|'+emo+':'+inten));
+    const hit=await cache.match(req);if(hit&&await vPlay(await hit.blob()))return}catch(e){}
+  if(cfg&&sess&&Date.now()>vOff){
+    try{const t=await token();
+      const r=await fetch(cfg.url+'/functions/v1/tts',{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(emo==='smart'?{text,emotion:emo}:{text,emotion:emo,intensity:inten})});
+      if(r.ok){const b=await r.blob();if(b.size>256){if(cache&&req)cache.put(req,new Response(b,{headers:{'Content-Type':'audio/mpeg'}})).then(()=>vTidy(cache)).catch(()=>{});if(await vPlay(b))return}}
+      else vOff=Date.now()+(r.status===429?60e3:r.status>=500?120e3:r.status===401?300e3:6*3600e3)}      // 402 no credits, 403, 404 not set up: rest for a while
+    catch(e){vOff=Date.now()+30e3}}
+  vBuiltIn(fb)}
+async function vFixed(id){if(!voiceOn)return;await vLoad();const p=vById[id];if(!p)return;
+  try{if(await vFile('voice/'+id+'.mp3'))return}catch(e){}
+  await vDynamic(p.say||p.text,p.emotion,p.intensity??1,p.text)}
+// `text` (the caption sentence) is read when the record has no saved line, so a button record is never silent
+async function vText(t){if(!voiceOn)return;await vLoad();const p=vPh.find(x=>x.text===t);if(p)return vFixed(p.id);await vDynamic(t,'smart',1,t)}
+const say=(id,text)=>{if(!voiceOn||active('sleep'))return;if(id)vFixed(id).catch(()=>{});else if(text)vText(text).catch(()=>{})};
+
+// ---------- phone notices (web push) ----------
+const pushCan='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&location.protocol==='https:';
+let pushOn=!!load('tt-push-v1',false),pushMsg='';
+async function fn(name,body){
+  const t=await token();
+  const r=await fetch(cfg.url+'/functions/v1/'+name,{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(r.status===404?'서버에 알림 함수(notify)가 아직 없어요.':j.hint||('서버 오류 '+r.status));
+  return j;
+}
+const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+async function pushStart(){
+  if(!pushCan)throw new Error('이 브라우저에서는 알림을 쓸 수 없어요.');
+  const p=await Notification.requestPermission();
+  if(p!=='granted')throw new Error('알림이 막혀 있어요. 브라우저의 사이트 설정에서 알림을 허용해 주세요.');
+  const {key}=await fn('notify',{action:'key'});
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub){const old=sub.options&&sub.options.applicationServerKey,now=b64u(key);      // made with another key: start over
+    if(!old||new Uint8Array(old).join()!==now.join()){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+  const j=sub.toJSON();
+  await rest('push_subs?on_conflict=endpoint',{method:'POST',quiet:true,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+    body:JSON.stringify({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,label:(navigator.userAgent.match(/SM-\w+|iPhone|iPad|Android/)||[''])[0]})});
+  pushOn=true;store('tt-push-v1',true);
+}
+async function pushStop(){
+  pushOn=false;store('tt-push-v1',false);
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(!sub)return;
+  try{await rest('push_subs?endpoint=eq.'+encodeURIComponent(sub.endpoint),{method:'DELETE',quiet:true})}catch(e){}
+  await sub.unsubscribe();
+}
+
 // ---------- settings ----------
 function setView(){
   const v=$('vSet'),on=!!cfg&&!!sess;
@@ -516,6 +583,10 @@ function setView(){
       <label class="f">비밀번호<input id="sPw" type="password" autocomplete="current-password"></label>
       <div class="row"><button class="pill fill" id="inBtn" style="--c:var(--ok)">로그인</button>${cfg?`<button class="pill" id="resetCfg" style="--c:var(--mute)">서버 주소 다시 넣기</button>`:''}</div><p class="note" id="sMsg"></p>`}
     </div>
+    <div class="box"><h3>소리로 알려 주기</h3><p class="note" style="margin:0 0 10px">기록할 때 “소변, 오늘 세 번째로 기록했어요”처럼 짧게 말해 줘요. 자는 동안에는 말하지 않아요.</p>
+      <button class="pill${voiceOn?' fill':''}" id="voiceBtn" style="--c:var(--ok)">${voiceOn?'켜짐':'꺼짐'}</button></div>
+    <div class="box" style="border-color:${pushOn?'color-mix(in srgb,var(--ok) 45%,transparent)':'var(--line)'}"><h3>휴대폰 알림</h3><p class="note" style="margin:0 0 10px">집의 또롱이가 “확인해 주세요”라고 할 때, 이 휴대폰에도 알림이 와요. 이 페이지를 닫아 둬도 와요.${pushCan?'':' <b style="color:var(--pee)">이 브라우저에서는 알림을 쓸 수 없어요. 아이폰은 먼저 “홈 화면에 추가”한 뒤 그 아이콘으로 열어 주세요.</b>'}</p>
+      ${on?`<div class="row"><button class="pill${pushOn?' fill':''}" id="pushBtn" style="--c:var(--ok)"${pushCan?'':' disabled'}>${pushOn?'켜짐':'꺼짐'}</button>${pushOn?`<button class="pill" id="pushTry" style="--c:var(--hear)">시험 알림 보내기</button>`:''}</div>`:'<p class="note" style="margin:0">먼저 위에서 로그인해 주세요.</p>'}<p class="note" id="pMsg">${esc(pushMsg)}</p></div>
     <div class="box"><h3>홈 화면에 추가</h3><p class="note" style="margin:0">브라우저 메뉴에서 “홈 화면에 추가”를 누르면 앱처럼 열 수 있어요.</p></div>
     <div class="box"><h3>이 휴대폰의 기록</h3><p class="note" style="margin:0 0 10px">기록 ${live().length}개${logs.some(l=>l.dirty)?' · 아직 보내지 않은 것 '+logs.filter(l=>l.dirty).length+'개':''}</p>
       ${on&&cfg?`<button class="pill" id="linkBtn" style="--c:var(--hear)">다른 휴대폰용 설정 링크 복사</button>`:''}</div>`;
@@ -531,6 +602,9 @@ function setView(){
   if(q('resetCfg'))q('resetCfg').onclick=()=>{cfg=null;store(LS.cfg,null);setView()};
   if(q('outBtn'))q('outBtn').onclick=()=>{sess=null;store(LS.sess,null);setNet('login');setView()};
   if(q('syncNow'))q('syncNow').onclick=()=>sync();
+  q('voiceBtn').onclick=()=>{voiceOn=!voiceOn;store('tt-voice-v1',voiceOn);setView();if(voiceOn)vBuiltIn('')};
+  if(q('pushBtn'))q('pushBtn').onclick=async()=>{pushMsg=pushOn?'끄는 중…':'켜는 중…';q('pMsg').textContent=pushMsg;try{if(pushOn)await pushStop();else await pushStart();pushMsg=pushOn?'켜졌어요. 시험 알림을 보내 보세요.':'껐어요.'}catch(e){pushMsg=e.message==='Failed to fetch'?'서버에 닿지 못했어요.':e.message}setView()};
+  if(q('pushTry'))q('pushTry').onclick=async()=>{q('pMsg').textContent='보내는 중…';try{const j=await fn('notify',{title:'또롱이',body:'시험 알림이에요. 잘 보이나요?',tag:'ttorong-test'});pushMsg=j.sent?`휴대폰 ${j.sent}대에 보냈어요.`:'알림을 켠 휴대폰이 없어요. 껐다가 다시 켜 주세요.'}catch(e){pushMsg=e.message}setView()};
   if(q('linkBtn'))q('linkBtn').onclick=async e=>{const link=location.origin+location.pathname+'#s='+btoa(JSON.stringify({url:cfg.url,key:cfg.key}));
     try{await navigator.clipboard.writeText(link);e.currentTarget.textContent='복사됐어요'}catch(x){prompt('이 링크를 보내 주세요',link)}};
 }

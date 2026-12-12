@@ -1,0 +1,606 @@
+{
+ "version": 1,
+ "phrases": [
+  {
+   "id": "pee_1",
+   "text": "소변, 오늘 1번째로 기록했어요",
+   "say": "소변, 오늘 첫 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_2",
+   "text": "소변, 오늘 2번째로 기록했어요",
+   "say": "소변, 오늘 두 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_3",
+   "text": "소변, 오늘 3번째로 기록했어요",
+   "say": "소변, 오늘 세 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_4",
+   "text": "소변, 오늘 4번째로 기록했어요",
+   "say": "소변, 오늘 네 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_5",
+   "text": "소변, 오늘 5번째로 기록했어요",
+   "say": "소변, 오늘 다섯 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_6",
+   "text": "소변, 오늘 6번째로 기록했어요",
+   "say": "소변, 오늘 여섯 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_7",
+   "text": "소변, 오늘 7번째로 기록했어요",
+   "say": "소변, 오늘 일곱 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_8",
+   "text": "소변, 오늘 8번째로 기록했어요",
+   "say": "소변, 오늘 여덟 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_9",
+   "text": "소변, 오늘 9번째로 기록했어요",
+   "say": "소변, 오늘 아홉 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_10",
+   "text": "소변, 오늘 10번째로 기록했어요",
+   "say": "소변, 오늘 열 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_11",
+   "text": "소변, 오늘 11번째로 기록했어요",
+   "say": "소변, 오늘 열한 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee_12",
+   "text": "소변, 오늘 12번째로 기록했어요",
+   "say": "소변, 오늘 열두 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "pee",
+   "text": "소변 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_1",
+   "text": "대변, 오늘 1번째로 기록했어요",
+   "say": "대변, 오늘 첫 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_2",
+   "text": "대변, 오늘 2번째로 기록했어요",
+   "say": "대변, 오늘 두 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_3",
+   "text": "대변, 오늘 3번째로 기록했어요",
+   "say": "대변, 오늘 세 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_4",
+   "text": "대변, 오늘 4번째로 기록했어요",
+   "say": "대변, 오늘 네 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_5",
+   "text": "대변, 오늘 5번째로 기록했어요",
+   "say": "대변, 오늘 다섯 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_6",
+   "text": "대변, 오늘 6번째로 기록했어요",
+   "say": "대변, 오늘 여섯 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_7",
+   "text": "대변, 오늘 7번째로 기록했어요",
+   "say": "대변, 오늘 일곱 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_8",
+   "text": "대변, 오늘 8번째로 기록했어요",
+   "say": "대변, 오늘 여덟 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_9",
+   "text": "대변, 오늘 9번째로 기록했어요",
+   "say": "대변, 오늘 아홉 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_10",
+   "text": "대변, 오늘 10번째로 기록했어요",
+   "say": "대변, 오늘 열 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_11",
+   "text": "대변, 오늘 11번째로 기록했어요",
+   "say": "대변, 오늘 열한 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo_12",
+   "text": "대변, 오늘 12번째로 기록했어요",
+   "say": "대변, 오늘 열두 번째로 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "poo",
+   "text": "대변 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "feed_start",
+   "text": "수유 시작할게요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "feed_end",
+   "text": "수유 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_5",
+   "text": "모유 왼쪽 5분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_10",
+   "text": "모유 왼쪽 10분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_15",
+   "text": "모유 왼쪽 15분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_20",
+   "text": "모유 왼쪽 20분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_25",
+   "text": "모유 왼쪽 25분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_L_30",
+   "text": "모유 왼쪽 30분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_5",
+   "text": "모유 오른쪽 5분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_10",
+   "text": "모유 오른쪽 10분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_15",
+   "text": "모유 오른쪽 15분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_20",
+   "text": "모유 오른쪽 20분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_25",
+   "text": "모유 오른쪽 25분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "breast_R_30",
+   "text": "모유 오른쪽 30분, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_40",
+   "text": "분유 40ml 기록했어요",
+   "say": "분유 40밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_50",
+   "text": "분유 50ml 기록했어요",
+   "say": "분유 50밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_60",
+   "text": "분유 60ml 기록했어요",
+   "say": "분유 60밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_70",
+   "text": "분유 70ml 기록했어요",
+   "say": "분유 70밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_80",
+   "text": "분유 80ml 기록했어요",
+   "say": "분유 80밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_90",
+   "text": "분유 90ml 기록했어요",
+   "say": "분유 90밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_100",
+   "text": "분유 100ml 기록했어요",
+   "say": "분유 100밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_110",
+   "text": "분유 110ml 기록했어요",
+   "say": "분유 110밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_120",
+   "text": "분유 120ml 기록했어요",
+   "say": "분유 120밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_130",
+   "text": "분유 130ml 기록했어요",
+   "say": "분유 130밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_140",
+   "text": "분유 140ml 기록했어요",
+   "say": "분유 140밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_150",
+   "text": "분유 150ml 기록했어요",
+   "say": "분유 150밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_160",
+   "text": "분유 160ml 기록했어요",
+   "say": "분유 160밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_170",
+   "text": "분유 170ml 기록했어요",
+   "say": "분유 170밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_180",
+   "text": "분유 180ml 기록했어요",
+   "say": "분유 180밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_190",
+   "text": "분유 190ml 기록했어요",
+   "say": "분유 190밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "formula_200",
+   "text": "분유 200ml 기록했어요",
+   "say": "분유 200밀리리터 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "sleep_end",
+   "text": "잘 잤나요? 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.8
+  },
+  {
+   "id": "temp_360",
+   "text": "체온 36.0도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_361",
+   "text": "체온 36.1도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_362",
+   "text": "체온 36.2도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_363",
+   "text": "체온 36.3도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_364",
+   "text": "체온 36.4도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_365",
+   "text": "체온 36.5도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_366",
+   "text": "체온 36.6도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_367",
+   "text": "체온 36.7도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_368",
+   "text": "체온 36.8도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_369",
+   "text": "체온 36.9도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_370",
+   "text": "체온 37.0도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_371",
+   "text": "체온 37.1도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_372",
+   "text": "체온 37.2도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_373",
+   "text": "체온 37.3도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_374",
+   "text": "체온 37.4도, 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "temp_warn",
+   "text": "조금 높아요. 잠시 뒤에 한 번 더 재 볼까요?",
+   "emotion": "tonedown",
+   "intensity": 1
+  },
+  {
+   "id": "temp_hot_u3",
+   "text": "38도 이상이에요. 생후 3개월 전에는 바로 소아과에 연락하세요",
+   "emotion": "tonedown",
+   "intensity": 1
+  },
+  {
+   "id": "temp_hot",
+   "text": "38도 이상이에요. 상태를 살피고 걱정되면 소아과에 문의하세요",
+   "emotion": "tonedown",
+   "intensity": 1
+  },
+  {
+   "id": "bath",
+   "text": "목욕, 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "weight",
+   "text": "몸무게 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "med_fever",
+   "text": "해열제 먹인 것 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "med_vitd",
+   "text": "비타민D 먹인 것 기록했어요",
+   "say": "비타민디 먹인 것 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "med_probiotic",
+   "text": "유산균 먹인 것 기록했어요",
+   "emotion": "happy",
+   "intensity": 0.6
+  },
+  {
+   "id": "med",
+   "text": "약 먹인 것 기록했어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "undo",
+   "text": "되돌렸어요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "ok_done",
+   "text": "네, 했어요",
+   "emotion": "happy",
+   "intensity": 0.7
+  },
+  {
+   "id": "search_wait",
+   "text": "잠시만요, 인터넷에서 찾아볼게요",
+   "emotion": "normal",
+   "intensity": 1
+  },
+  {
+   "id": "err_retry",
+   "text": "잘 안 됐어요. 다시 말해 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_refuse",
+   "text": "그건 제가 답하기 어려워요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_long_ask",
+   "text": "답이 너무 길어졌어요. 다시 물어봐 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_think",
+   "text": "생각이 너무 길어졌어요. 다시 말해 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_key",
+   "text": "API 키가 맞지 않아요. 설정에서 확인해 주세요",
+   "say": "에이피아이 키가 맞지 않아요. 설정에서 확인해 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_busy",
+   "text": "요청이 몰렸어요. 잠시 뒤에 다시 해 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_net",
+   "text": "인터넷 연결을 확인해 주세요",
+   "emotion": "sad",
+   "intensity": 0.5
+  },
+  {
+   "id": "err_slow",
+   "text": "답이 너무 오래 걸렸어요",
+   "emotion": "sad",
+   "intensity": 0.5
+  }
+ ]
+}
