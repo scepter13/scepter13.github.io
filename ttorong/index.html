@@ -67,6 +67,11 @@ nav button[aria-pressed=true]{color:var(--ink);background:rgba(255,255,255,.08)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .row .grow{flex:1}
 .num{min-width:96px;text-align:center;font-size:27px;font-weight:600}
+.dial{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:104px;padding:2px 4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize;position:relative}
+.dial b{font-size:25px;font-weight:600;white-space:nowrap}
+.dial i{display:block;width:100%;height:12px;background:repeating-linear-gradient(90deg,var(--mute) 0 2px,transparent 2px 14px);background-position-x:calc(50% - 1px + var(--dx,0px));-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%,transparent);mask-image:linear-gradient(90deg,transparent,#000 50%,transparent)}
+.dial::after{content:'';position:absolute;left:calc(50% - 1.5px);bottom:2px;width:3px;height:12px;border-radius:2px;background:var(--ink)}
+.lab{color:var(--mute);font-size:14.5px;min-width:30px}
 .sq{width:52px;font-size:24px}
 .note{color:var(--mute);font-size:13px;margin:6px 0 0}
 /* list */
@@ -289,7 +294,16 @@ function feedF(ml){const l=add({kind:'feed',mode:'F',ml});const g=guide();toast(
 function feedStart(mode){const l=add({kind:'feed',mode,end:null});toast('feed',`${MODE[mode]} 시작`,'끝나면 수유를 다시 눌러 주세요',drop(l));say('feed_start')}
 function endLong(k){const l=active(k);if(!l)return;l.end=Date.now();touch(l);changed();const d=dur(l.end-l.t);
   toast(k,k==='feed'?`${MODE[l.mode]||'수유'} ${d}`:`${d} 잤어요`,`${hm(l.t)} ~ ${hm(l.end)}`,()=>{l.end=null;touch(l)});say(k==='feed'?'feed_end':'sleep_end')}
-function sleepStart(){const l=add({kind:'sleep',end:null});toast('sleep','잠들었어요',hm(l.t)+'부터',drop(l))}
+function sleepStart(){const l=add({kind:'sleep',end:null}),t0=l.t;let back=0;
+  // pressed a little late? move the start back: 10, 20, 30 minutes, or slide
+  openCard('sleep','잠들었어요',c=>{
+    const sub=document.createElement('p');sub.className='note';sub.style.margin='0 0 10px';
+    const d=dial(()=>back,v=>put(v),5,v=>v?v+'분 전':'방금',0,180);
+    function put(v){back=v;l.t=t0-v*60000;touch(l);changed();sub.textContent=hm(l.t)+'부터 · 아까 잠들었나요?';d.up()}
+    put(0);
+    const ok=btn('확인',closeCard,'pill fill'),un=btn(ICON.undo+'<span>되돌리기</span>',()=>{l.gone=true;touch(l);changed();closeCard()}),sp=document.createElement('span');sp.className='grow';un.style.setProperty('--c','var(--mute)');
+    c.append(sub,rowEl(...[10,20,30].map(m=>btn(m+'분 전',()=>put(m)))),rowEl(d,sp,un,ok));
+  })}
 function valueRec(k,v){const l=add({kind:k,v});if(k==='weight'){const g=guide();toast(k,`몸무게 ${v.toFixed(1)}kg`,g.daily?`하루 권장 분유 약 ${g.daily}ml`:hm(l.t),drop(l));say('weight');return}
   toast(k,k==='temp'?`체온 ${v.toFixed(1)}°`:`몸무게 ${v.toFixed(1)}kg`,k==='temp'&&v>=38?(prof.birth&&guide().mo<3?'38도 이상이에요. 생후 3개월 전에는 바로 소아과에 연락하세요':'38도 이상이에요. 걱정되면 소아과에 문의하세요'):k==='temp'&&v>=37.5?'조금 높아요. 잠시 뒤 한 번 더 재 보세요':hm(l.t),drop(l));
   if(k==='temp')say(v>=38?(prof.birth&&guide().mo<3?'temp_hot_u3':'temp_hot'):v>=37.5?'temp_warn':v>=36?'temp_'+Math.round(v*10):null,`체온 ${v.toFixed(1)}도, 기록했어요`)}
@@ -302,10 +316,23 @@ function closeCard(){$('card').classList.remove('on');$('veil').classList.remove
 $('veil').onclick=closeCard;
 const btn=(html,fn,cls='pill')=>{const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b};
 const rowEl=(...kids)=>{const r=document.createElement('div');r.className='row';r.append(...kids);return r};
-function stepper(get,set,step,fmt,min,max){
-  const n=document.createElement('span');n.className='num';const up=()=>{n.textContent=fmt(get())};up();
-  const mv=d=>()=>{set(Math.min(max,Math.max(min,Math.round((get()+d)*10)/10)));up()};
-  return [btn('−',mv(-step),'pill sq'),n,btn('+',mv(step),'pill sq')];
+// the number over a strip of ticks: slide a finger left or right and it turns like a dial (right is more)
+function dial(get,set,step,fmt,min,max){
+  const d=document.createElement('span');d.className='dial';d.innerHTML='<b></b><i></i>';
+  const lim=v=>Math.min(typeof max==='function'?max():max,Math.max(typeof min==='function'?min():min,v));
+  d.up=()=>{d.firstChild.textContent=fmt(get())};d.up();
+  let from=null,x0=0;
+  d.onpointerdown=e=>{from=get();x0=e.clientX;try{d.setPointerCapture(e.pointerId)}catch(x){}};
+  d.onpointermove=e=>{if(from===null)return;const dx=e.clientX-x0,n=Math.round(dx/14);d.style.setProperty('--dx',(dx%14)+'px');
+    const v=lim(n?Math.round(Math.round((from+n*step)/step)*step*10)/10:from);if(v!==get()){set(v);d.up()}};
+  d.onpointerup=d.onpointercancel=()=>{from=null;d.style.setProperty('--dx','0px')};
+  return d;
+}
+function stepper(get,set,step,fmt,min,max,fine){
+  const lim=v=>Math.min(typeof max==='function'?max():max,Math.max(typeof min==='function'?min():min,v));
+  const n=dial(get,set,step,fmt,min,max);
+  const mv=d=>()=>{set(lim(Math.round((get()+d)*10)/10));n.up()};
+  return [btn('−',mv(-(fine||step)),'pill sq'),n,btn('+',mv(fine||step),'pill sq')];
 }
 function feedCard(){
   const lf=live().filter(l=>l.kind==='feed'&&l.mode==='F').sort((a,b)=>b.t-a.t)[0];const g=guide();let ml=lf?+lf.ml||120:prof.birth?Math.round((g.per[0]+g.per[1])/20)*10:120;
@@ -322,7 +349,10 @@ function valueCard(k){
   openCard(k,T[k].n,c=>{const go=btn('기록',()=>{closeCard();valueRec(k,v)},'pill fill');const sp=document.createElement('span');sp.className='grow';
     c.append(rowEl(...stepper(()=>v,x=>{v=x},.1,x=>x.toFixed(1)+(k==='temp'?'°':'kg'),k==='temp'?34:1,k==='temp'?42:30),sp,go))});
 }
-function medCard(){openCard('med','약',c=>{c.append(rowEl(...['해열제','비타민D','유산균','기타 약'].map(n=>btn(n,()=>{closeCard();medRec(n)}))))})}
+function medBoth(){const a=add({kind:'med',name:'비타민D'}),b=add({kind:'med',name:'유산균'});
+  toast('med','비타민D + 유산균',hm(a.t),()=>{a.gone=b.gone=true;touch(a);touch(b)});say(null,'비타민D와 유산균 먹인 것 기록했어요')}
+function medCard(){openCard('med','약',c=>{const b=n=>btn(n,()=>{closeCard();medRec(n)});
+  c.append(rowEl(b('해열제'),b('비타민D'),b('유산균'),btn('비타민D+유산균',()=>{closeCard();medBoth()}),b('기타 약')))})}
 $('grid').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
   if(toastFor===k&&$('toast').classList.contains('on')){const t=$('toast');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');return}   // just recorded: don't record twice
@@ -360,23 +390,35 @@ $('moreBtn').onclick=()=>{days+=7;list()};
 function edit(e){
   ed=e;
   openCard(e.kind,e.isNew?'기록 추가':'기록 수정',c=>{
+    const dayName=t=>{const a=new Date(t).setHours(0,0,0,0),n=new Date().setHours(0,0,0,0),k=Math.round((n-a)/DAY);return k===0?'오늘':k===1?'어제':`${new Date(t).getMonth()+1}월 ${new Date(t).getDate()}일`};
+    const lab=t=>{const x=document.createElement('span');x.className='lab';x.textContent=t;return x};
+    const soon=()=>Date.now()+60000,MIN=60000;
     const draw=()=>{
       c.style.setProperty('--c',T[ed.kind].c);
       const unit=ed.kind==='feed'&&ed.mode==='F'?'ml':ed.kind==='temp'?'°C':ed.kind==='weight'?'kg':'';
       c.innerHTML=`<h2>${ICON[ed.kind]}${ed.isNew?'기록 추가':'기록 수정'}</h2>
         <div class="seg">${KINDS.map(k=>`<button data-ty="${k}" aria-pressed="${k===ed.kind}" aria-label="${T[k].n}" style="--c:${T[k].c}">${ICON[k]}</button>`).join('')}</div>
         ${ed.kind==='feed'?`<div class="seg">${Object.keys(MODE).map(m=>`<button data-mo="${m}" aria-pressed="${m===ed.mode}" style="--c:var(--feed)">${MODE[m]}</button>`).join('')}</div>`:''}
-        <label class="f">시작<input type="datetime-local" id="edS" value="${loc(ed.t)}"></label>
-        ${isLong(ed)?`<label class="f">끝<input type="datetime-local" id="edE" value="${ed.end===null?'':loc(ed.end)}"></label><p class="note" style="margin:-4px 0 10px">끝을 비워 두면 진행 중이에요.</p>`:''}
-        ${unit?`<label class="f">${unit}<input type="number" id="edV" inputmode="decimal" step="${unit==='ml'?10:.1}" value="${unit==='ml'?+ed.ml||120:+ed.v||(unit==='kg'?5:36.8)}"></label>`:''}
+        <div id="edB"></div>
         ${ed.kind==='med'?`<label class="f">이름<input id="edN" maxlength="20" placeholder="약 이름" value="${esc(ed.name||'')}"></label>`:''}
         <div class="row" style="margin:14px 0 0"><span class="grow"></span><button class="pill" data-x="1" style="--c:var(--mute)">${ICON.x}취소</button><button class="pill fill" data-ok="1" style="--c:var(--ok)">${ICON.check}저장</button></div>`;
+      const body=c.querySelector('#edB');
+      // time: a dial (5 minutes a step, − + for one minute). The date stays out of the way unless its button is pressed.
+      const day=btn(dayName(ed.t),()=>{read();ed.showDay=!ed.showDay;draw()});day.style.setProperty('--c','var(--mute)');
+      let endD=null;
+      body.append(rowEl(lab(isLong(ed)?'시작':'시간'),...stepper(()=>ed.t,v=>{ed.t=v;if(ed.end!==null&&ed.end<v){ed.end=v;if(endD)endD.up()}day.textContent=dayName(v)},5*MIN,hm,0,soon,MIN),day));
+      if(ed.showDay){const f=document.createElement('label');f.className='f';f.textContent='날짜';const inp=document.createElement('input');inp.type='date';inp.value=loc(ed.t).slice(0,10);inp.max=loc(Date.now()).slice(0,10);
+        inp.onchange=()=>{const x=new Date(inp.value+'T'+loc(ed.t).slice(11)).getTime();if(!isNaN(x)){const d=Math.min(x,soon())-ed.t;ed.t+=d;if(ed.end!==null)ed.end=Math.min(ed.end+d,Math.max(ed.t,Date.now()))}read();draw()};f.append(inp);body.append(f)}
+      if(isLong(ed)){
+        if(ed.end===null){const t=document.createElement('span');t.textContent='진행 중';t.style.color='var(--c)';const sp=document.createElement('span');sp.className='grow';
+          body.append(rowEl(lab('끝'),t,sp,btn('끝 시간 넣기',()=>{read();ed.end=Math.max(ed.t,Date.now());draw()})))}
+        else{const st=stepper(()=>ed.end,v=>{ed.end=v},5*MIN,t=>hm(t)+(dayName(t)!==dayName(ed.t)?' ('+dayName(t)+')':''),()=>ed.t,soon,MIN);endD=st[1];
+          const go=btn('진행 중',()=>{read();ed.end=null;draw()});go.style.setProperty('--c','var(--mute)');body.append(rowEl(lab('끝'),...st,go))}
+      }
+      if(unit){const ml=unit==='ml';if(ml&&!(+ed.ml>0))ed.ml=120;if(!ml&&!(+ed.v>0))ed.v=unit==='kg'?5:36.8;
+        body.append(rowEl(lab(unit),...(ml?stepper(()=>+ed.ml,v=>{ed.ml=v},10,v=>String(v),0,1000):stepper(()=>+ed.v,v=>{ed.v=v},.1,v=>v.toFixed(1),unit==='kg'?.5:30,unit==='kg'?40:45))))}
     };
-    const read=()=>{const s=$('edS'),e2=$('edE'),v=$('edV'),n=$('edN');
-      if(s){const x=new Date(s.value).getTime();if(!isNaN(x))ed.t=x}
-      if(e2){const x=new Date(e2.value).getTime();ed.end=isNaN(x)?null:x}
-      if(v){const x=parseFloat(v.value);if(!isNaN(x)){if(ed.kind==='feed')ed.ml=x;else ed.v=x}}
-      if(n)ed.name=n.value.trim()};
+    const read=()=>{const n=$('edN');if(n)ed.name=n.value.trim()};
     c.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
       if(d.ty){read();ed.kind=d.ty;if(d.ty==='feed'&&!ed.mode)ed.mode='F';draw()}
       else if(d.mo){read();ed.mode=d.mo;draw()}
