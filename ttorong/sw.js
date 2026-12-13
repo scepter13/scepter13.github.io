@@ -1,5 +1,5 @@
 // Keeps the page itself available without a connection. Records are stored by the page and sent when the network is back.
-const CACHE = 'ttorong-v6', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'voice/phrases.json'];
+const CACHE = 'ttorong-v7', FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.png', 'voice/phrases.json'];
 const VOICE = 'ttorong-voice-v1';   // saved voice lines (voice/*.mp3) and lines made by the server; kept across versions
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES).catch(() => {})).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== VOICE && !k.startsWith('ttorong-tts')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
