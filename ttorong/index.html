@@ -511,7 +511,7 @@ function report(n){
   const bl=ls.filter(l=>l.kind==='feed'&&l.mode!=='F'&&l.end!==null);
   return [
     ['기간',`${md(s)} ~ ${md(now)} (${Math.round((dayStart()-s)/DAY)+1}일)`],
-    ['아기',(prof.birth?`생후 ${g.days}일 (${g.weeks}주)`:'태어난 날 미입력')+(w?` · ${(+w.v).toFixed(1)}kg (${md(w.t)} 측정)`:'')],
+    ['아기',(prof.birth?`생후 ${g.days+1}일 (${g.weeks}주)`:'태어난 날 미입력')+(w?` · ${(+w.v).toFixed(1)}kg (${md(w.t)} 측정)`:'')],
     ['수유',`하루 ${per(x.feed)}회`+(x.ml?` · 분유 하루 ${Math.round(x.ml/days/10)*10}ml`:'')+(bl.length?` · 모유 ${bl.length}회 (평균 ${dur(bl.reduce((a,l)=>a+l.end-l.t,0)/bl.length)})`:'')],
     ['잠',`하루 ${dur(x.sleep/days)}`],
     ['기저귀',`소변 하루 ${per(x.pee)}회 · 대변 하루 ${per(x.poo)}회`+(lp?` · 마지막 대변 ${md(lp.t)} ${hm(lp.t)}`:'')],
@@ -745,7 +745,7 @@ function setView(){
   const v=$('vSet'),on=!!cfg&&!!sess;
   const g=guide();
   v.innerHTML=`<div class="box"><h3>${ICON.baby}아기</h3><label class="f">태어난 날<input type="date" id="birth" value="${prof.birth||''}" max="${loc(Date.now()).slice(0,10)}"></label>
-      <p class="big">${prof.birth?`생후 ${g.days}일 · ${g.weeks}주${g.w?` · ${g.w.toFixed(1)}kg`:''}`:'<span style="color:var(--ok);font-size:15px;font-weight:400">태어난 날을 골라 주세요</span>'}</p></div>
+      <p class="big">${prof.birth?`생후 ${g.days+1}일 · ${g.weeks}주${g.w?` · ${g.w.toFixed(1)}kg`:''}`:'<span style="color:var(--ok);font-size:15px;font-weight:400">태어난 날을 골라 주세요</span>'}</p></div>
     ${prof.birth?`<div class="box" style="--c:var(--feed)"><h3>${ICON.feed}분유 길잡이</h3><p>1회 <span class="big">${g.per[0]}~${g.per[1]}ml</span> · ${g.gap[0]}~${g.gap[1]}시간마다</p>
       ${g.daily?`<p>하루 약 <span class="big">${g.daily}ml</span></p><div class="meter"><i style="width:${Math.min(100,g.fed/g.daily*100)}%"></i></div><p class="note">오늘 ${g.fed}ml · 몸무게 ${g.w.toFixed(1)}kg 기준, 하루 최대 약 960ml</p>`:'<p class="note">몸무게를 기록하면 하루 양을 계산해요.</p>'}
       <p class="note">평균값이에요. 아기의 배고픔 신호와 소아과 안내가 먼저예요.</p></div>
