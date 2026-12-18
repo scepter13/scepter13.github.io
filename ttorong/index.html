@@ -144,9 +144,11 @@ nav button{min-width:0}nav button span{white-space:nowrap}
     <button id="photoBar" hidden></button>
     <div id="stat"></div>
     <div id="grid"></div>
+    <p style="text-align:center;margin:16px 0 0"><button class="pill" id="lateBtn" style="--c:var(--hear)">+ 깜빡한 기록 넣기</button></p>
   </section>
 
   <section class="view" id="vLog">
+    <p style="text-align:right;margin:0 0 6px"><button class="pill" id="lateBtn2" style="--c:var(--hear)">+ 깜빡한 기록 넣기</button></p>
     <div id="filt"></div>
     <div class="bar" id="bar"></div>
     <ul id="list"></ul>
@@ -319,6 +321,7 @@ function earlierCard(k,title,undo,recs,endOnly){
     put(0);
     const ok=btn('확인',closeCard,'pill fill'),un=btn(ICON.undo+'<span>되돌리기</span>',()=>{undo();changed();closeCard()}),sp=document.createElement('span');sp.className='grow';un.style.setProperty('--c','var(--mute)');
     c.append(sub,rowEl(...[10,20,30].filter(m=>m<=max).map(m=>btn(m+'분 전',()=>put(m)))),rowEl(d,sp,un,ok));
+    if(recs.length===1&&!endOnly){const far=btn('더 전이면 시간 고르기',()=>{closeCard();edit({...recs[0]})});far.style.setProperty('--c','var(--mute)');c.append(rowEl(far))}
   })}
 
 // ---------- recording ----------
@@ -409,7 +412,7 @@ const dayBar=(s,now)=>{const pct=x=>Math.max(0,Math.min(100,(x-s)/DAY*100));
     return e-l.t>5*MIN?`<i class="span${l.kind==='sleep'?' sl':''}" style="--c:${T[l.kind].c};left:${pct(l.t)}%;width:${Math.max(.6,pct(e)-pct(l.t))}%"></i>`:`<i style="--c:${T[l.kind].c};left:${pct(l.t)}%"></i>`}).join('')};
 function list(){
   const d0=dayStart(),now=Date.now(),from=shift(d0,-(days-1));
-  $('filt').innerHTML=KINDS.map(k=>`<button data-f="${k}" aria-pressed="${!filt||filt===k}" aria-label="${T[k].n}만 보기" style="--c:${T[k].c}">${ICON[k]}</button>`).join('')+`<button class="add" data-add="1" aria-label="기록 추가">${ICON.plus}</button>`;
+  $('filt').innerHTML=KINDS.map(k=>`<button data-f="${k}" aria-pressed="${!filt||filt===k}" aria-label="${T[k].n}만 보기" style="--c:${T[k].c}">${ICON[k]}</button>`).join('');
   $('bar').innerHTML=dayBar(d0,now)+`<u style="left:${(now-d0)/DAY*100}%"></u>`;
   let day=null,h='';
   const rows=live().filter(l=>l.t>=from&&(!filt||l.kind===filt)).concat(filt?[]:autos.filter(a=>a.t>=from).map(a=>({...a,auto:true}))).sort((a,b)=>b.t-a.t);
@@ -420,8 +423,10 @@ function list(){
     h+=`<li class="it" style="--c:${T[l.kind].c}">${ICON[l.kind]}<time>${hm(l.t)}</time><span>${esc(desc(l))}</span><button data-ed="${l.id}" aria-label="수정">${ICON.edit}</button><button class="del" data-del="${l.id}" aria-label="삭제">${ICON.trash}</button></li>`}
   $('list').innerHTML=h||'<li class="empty">기록이 없어요</li>';
 }
+// forgot to record something: any kind, at any time
+function newRec(){const now=Date.now(),k=filt||'pee';edit({id:uuid(),kind:k,t:now,end:now,mode:k==='feed'?'F':null,ml:120,v:k==='temp'?36.8:k==='weight'?5:0,name:'',gone:false,isNew:true})}
+$('lateBtn').onclick=$('lateBtn2').onclick=newRec;
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add){const now=Date.now(),k=filt||'pee';edit({id:uuid(),kind:k,t:now,end:now,mode:k==='feed'?'F':null,ml:120,v:k==='temp'?36.8:k==='weight'?5:0,name:'',gone:false,isNew:true});return}
   filt=filt===b.dataset.f?null:b.dataset.f;list()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){const l=logs.find(x=>x.id===b.dataset.del);if(l){l.gone=true;touch(l);changed();list();toast(l.kind,'지웠어요',desc(l),()=>{l.gone=false;touch(l);setTimeout(list)})}}
@@ -446,6 +451,8 @@ function edit(e){
       // time: a dial (5 minutes a step, − + for one minute). The date stays out of the way unless its button is pressed.
       const day=btn(dayName(ed.t),()=>{read();ed.showDay=!ed.showDay;draw()});day.style.setProperty('--c','var(--mute)');
       let endD=null;
+      if(ed.isNew){const near=m=>Math.abs(Date.now()-ed.t-m*MIN)<90000;      // the quick way to "a while ago"; the dial below fines it
+        body.append(rowEl(lab('얼마 전?'),...[30,60,120,180].map(m=>{const x=btn(m<60?m+'분':m/60+'시간',()=>{read();ed.t=Date.now()-m*MIN;if(ed.end!==null&&ed.end<ed.t)ed.end=ed.t;draw()},near(m)?'pill fill':'pill');x.style.padding='0 11px';return x})))}
       body.append(rowEl(lab(isLong(ed)?'시작':'시간'),...stepper(()=>ed.t,v=>{ed.t=v;if(ed.end!==null&&ed.end<v){ed.end=v;if(endD)endD.up()}day.textContent=dayName(v)},5*MIN,hm,0,soon,MIN),day));
       if(ed.showDay){const f=document.createElement('label');f.className='f';f.textContent='날짜';const inp=document.createElement('input');inp.type='date';inp.value=loc(ed.t).slice(0,10);inp.max=loc(Date.now()).slice(0,10);
         inp.onchange=()=>{const x=new Date(inp.value+'T'+loc(ed.t).slice(11)).getTime();if(!isNaN(x)){const d=Math.min(x,soon())-ed.t;ed.t+=d;if(ed.end!==null)ed.end=Math.min(ed.end+d,Math.max(ed.t,Date.now()))}read();draw()};f.append(inp);body.append(f)}
