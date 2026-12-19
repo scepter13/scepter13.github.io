@@ -113,6 +113,11 @@ label.f input{flex:1;min-width:0;height:44px;padding:0 12px;border-radius:12px;b
 /* week */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
 .tiles div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:16px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent)}
+.tiles small{font-size:12px;color:var(--mute);white-space:nowrap}
+#day .tiles{grid-template-columns:repeat(3,1fr);margin:8px 0 0}
+#day .head{display:flex;align-items:center;gap:8px}#day .head b{flex:1;text-align:center;font-size:16px;font-weight:600}
+#day .head button{width:44px;height:38px;border-radius:12px;color:var(--mute);background:rgba(255,255,255,.06);font-size:15px}
+#day .head button:disabled{opacity:.25}
 .tiles svg{font-size:22px}.tiles b{font-size:16.5px;font-weight:600;white-space:nowrap}
 .wk{display:grid;grid-template-columns:auto 1fr auto;gap:7px 8px;align-items:center;font-size:13px}
 .wk b{font-weight:400;color:var(--mute)}.wk span{color:var(--mute);text-align:right;white-space:nowrap}
@@ -145,6 +150,7 @@ nav button{min-width:0}nav button span{white-space:nowrap}
     <div id="stat"></div>
     <div id="grid"></div>
     <p style="text-align:center;margin:16px 0 0"><button class="pill" id="lateBtn" style="--c:var(--hear)">+ 깜빡한 기록 넣기</button></p>
+    <div class="box" id="day" style="margin-top:14px"></div>
   </section>
 
   <section class="view" id="vLog">
@@ -287,7 +293,30 @@ function render(){
   const vl=vaxLine();if(vl)out.push(['vax',vl]);
   $('stat').innerHTML=out.length?out.map(([k,x])=>`<span style="--c:${T[k]?T[k].c:'var(--ok)'}">${ICON[k]}${esc(x)}</span>`).join(''):'<span style="--c:var(--mute)">아직 기록이 없어요. 아래에서 눌러 기록해 보세요.</span>';
   document.body.classList.toggle('dim',!!active('sleep'));
+  daySum(now);
 }
+// ---------- one day at a glance: how much was drunk, how many diapers, how long asleep ----------
+let dayBack=0,dayWas='';
+function daySum(now){
+  const s=shift(dayStart(now),-dayBack),e=shift(s,1),x=totals(s,e,now),ls=live().filter(l=>l.t>=s&&l.t<e),of=k=>ls.filter(l=>l.kind===k).sort((a,b)=>b.t-a.t);
+  const bottles=ls.filter(l=>l.kind==='feed'&&l.mode==='F').length,breast=x.feed-bottles,temp=of('temp')[0],w=of('weight')[0],meds=[...new Set(of('med').map(l=>l.name||'약'))];
+  const tile=(k,v,sub)=>`<div style="--c:${T[k].c}">${ICON[k]}<b>${esc(v)}</b><small>${esc(sub)}</small></div>`;
+  const name=dayBack===0?'오늘':dayBack===1?'어제':'',date=new Date(s).toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
+  const g=dayBack===0?guide():null;
+  let h=`<div class="head"><button data-d="1" aria-label="전날">◀</button><b>${name?name+' · ':''}${date}</b><button data-d="-1" aria-label="다음 날"${dayBack?'':' disabled'}>▶</button></div><div class="tiles">`
+    +tile('feed',x.ml?x.ml+'ml':bottles+breast+'회',x.ml?`분유 ${bottles}회`+(breast?` · 모유 ${breast}회`:''):breast?`모유 ${breast}회`:'수유')
+    +tile('pee',x.pee+'회','소변')+tile('poo',x.poo+'회','대변')
+    +tile('sleep',x.sleep>=MIN?dur(x.sleep):'–','잠')
+    +tile('temp',temp?(+temp.v).toFixed(1)+'°':'–',temp?'체온 · '+hm(temp.t):'체온')
+    +tile('bath',of('bath').length?'했어요':'–','목욕')+'</div>';
+  const extra=[];
+  if(g&&g.daily&&x.ml)extra.push(`분유는 하루 권장 약 ${g.daily}ml 중 ${Math.round(x.ml/g.daily*100)}%`);
+  if(meds.length)extra.push('약 · '+meds.join(', '));
+  if(w)extra.push(`몸무게 ${(+w.v).toFixed(1)}kg`);
+  if(extra.length)h+=`<p class="note">${esc(extra.join(' · '))}</p>`;
+  if(h!==dayWas){dayWas=h;$('day').innerHTML=h}
+}
+$('day').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;dayBack=Math.max(0,Math.min(120,dayBack+ +b.dataset.d));daySum(Date.now())});
 
 // ---------- toast: what was saved, with undo ----------
 let toastT=null,toastFor=null;
