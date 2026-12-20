@@ -380,6 +380,10 @@ function medRec(name){const prev=live().filter(l=>l.kind==='med'&&l.name===name)
 function openCard(k,title,build){const c=$('card');c.style.setProperty('--c',T[k].c);c.innerHTML=`<h2>${ICON[k]}${esc(title)}</h2>`;build(c);c.classList.add('on');$('veil').classList.add('on');hideToast()}
 function closeCard(){$('card').classList.remove('on');$('veil').classList.remove('on')}
 $('veil').onclick=closeCard;
+// nothing is deleted on one touch: every delete button asks once more
+function askDel(k,what,go){openCard(k,'정말 지울까요?',c=>{const p=document.createElement('p');p.style.margin='0 0 16px';p.style.fontSize='17px';p.textContent=what;
+  const no=btn('취소',closeCard),yes=btn(ICON.trash+'지우기',()=>{closeCard();go()},'pill fill'),sp=document.createElement('span');sp.className='grow';
+  no.style.setProperty('--c','var(--mute)');yes.style.setProperty('--c','var(--bad)');c.append(p,rowEl(sp,no,yes))})}
 const btn=(html,fn,cls='pill')=>{const b=document.createElement('button');b.className=cls;b.innerHTML=html;b.onclick=fn;return b};
 const rowEl=(...kids)=>{const r=document.createElement('div');r.className='row';r.append(...kids);return r};
 // the number over a strip of ticks: slide a finger left or right and it turns like a dial (right is more)
@@ -458,7 +462,7 @@ $('lateBtn').onclick=$('lateBtn2').onclick=newRec;
 $('filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   filt=filt===b.dataset.f?null:b.dataset.f;list()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.del){const l=logs.find(x=>x.id===b.dataset.del);if(l){l.gone=true;touch(l);changed();list();toast(l.kind,'지웠어요',desc(l),()=>{l.gone=false;touch(l);setTimeout(list)})}}
+  if(b.dataset.del){const l=logs.find(x=>x.id===b.dataset.del);if(l)askDel(l.kind,hm(l.t)+' · '+desc(l),()=>{l.gone=true;touch(l);changed();list();toast(l.kind,'지웠어요',desc(l),()=>{l.gone=false;touch(l);setTimeout(list)})})}
   if(b.dataset.ed){const l=logs.find(x=>x.id===b.dataset.ed);if(l)edit({...l})}});
 $('moreBtn').onclick=()=>{days+=7;list()};
 function edit(e){
@@ -665,7 +669,7 @@ function memoView(){
   v.querySelector('.cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){mDay=b.dataset.d;memoView()}};
   v.querySelector('#memoForm').onsubmit=e=>{e.preventDefault();const t=$('memoIn').value.trim().slice(0,200);if(!t)return;
     memos.push({id:uuid(),kind:'memo',day:mDay,at:Date.now(),text:t,u:Date.now(),gone:false,dirty:true});memoSave();memoView();memoSync()};
-  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const m=memos.find(x=>x.id===b.dataset.rm);if(!m)return;m.gone=true;m.u=Math.max(Date.now(),m.u+1);m.dirty=true;memoSave();memoView();memoSync()});
+  v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const m=memos.find(x=>x.id===b.dataset.rm);if(!m)return;askDel('med','메모 · '+String(m.text).slice(0,40),()=>{m.gone=true;m.u=Math.max(Date.now(),m.u+1);m.dirty=true;memoSave();memoView();memoSync()})});
 }
 
 // ---------- automatic notes and the latest camera picture (both only read here) ----------
