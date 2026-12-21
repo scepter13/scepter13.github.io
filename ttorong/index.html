@@ -55,6 +55,11 @@ nav button[aria-pressed=true]{color:var(--ink);background:rgba(255,255,255,.08)}
 #toast i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
 #toast div{flex:1 1 170px;min-width:0}#toast b{display:block;font-size:17px;font-weight:600}#toast small{color:var(--mute);font-size:13px}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 15px;border-radius:14px;background:color-mix(in srgb,var(--c,var(--ink)) 14%,transparent);color:var(--c,var(--ink));white-space:nowrap}
+.wheel{display:inline-flex;position:relative;height:170px;padding:0 6px;border-radius:16px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.wheel::before{content:'';position:absolute;left:5px;right:5px;top:68px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--ink) 11%,transparent);pointer-events:none}
+.wheel div{height:170px;min-width:58px;padding:68px 0;box-sizing:border-box;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent);mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.wheel div::-webkit-scrollbar{display:none}
+.wheel span{display:block;height:34px;line-height:34px;font-size:23px;font-variant-numeric:tabular-nums;scroll-snap-align:center}
 .pill.fill{background:var(--c,var(--ink));color:var(--bg);font-weight:600}
 .pill svg{font-size:19px}
 /* card that asks a little more */
@@ -398,6 +403,25 @@ function dial(get,set,step,fmt,min,max){
   d.onpointerup=d.onpointercancel=()=>{from=null;d.style.setProperty('--dx','0px')};
   return d;
 }
+// a clock time on wheels, like the alarm clock's: am/pm, hour, minute. Hours away is one flick.
+// The day follows where there is only one answer: later than now means yesterday, an end before its start means the next day.
+function wheel(get,set,min,max){
+  const lim=f=>typeof f==='function'?f():f,H=34,w=document.createElement('span');w.className='wheel';let ready=false;
+  const col=(items,loop)=>{const d=document.createElement('div'),n=items.length;
+    d.innerHTML=(loop?[...items,...items,...items]:items).map(x=>`<span>${x}</span>`).join('');
+    d.idx=()=>Math.round(d.scrollTop/H)%n;d.go=i=>{const y=((loop?n:0)+i)*H;if(Math.abs(d.scrollTop-y)>1)d.scrollTop=y};
+    let tm;d.onscroll=()=>{clearTimeout(tm);tm=setTimeout(pick,140)};
+    d.onclick=e=>{const x=e.target.closest('span');if(x)d.scrollTo({top:[...d.children].indexOf(x)*H,behavior:'smooth'})};
+    w.append(d);return d};
+  const p2=n=>String(n).padStart(2,'0');
+  const ap=col(['오전','오후'],false),hh=col([12,1,2,3,4,5,6,7,8,9,10,11],true),mm=col([...Array(60)].map((_,i)=>p2(i)),true);
+  w.up=()=>{const d=new Date(get());ap.go(d.getHours()<12?0:1);hh.go(d.getHours()%12);mm.go(d.getMinutes());ready=true};
+  function pick(){if(!ready||!w.isConnected)return;const t=get(),d=new Date(t);d.setHours(ap.idx()*12+hh.idx(),mm.idx(),0,0);let v=d.getTime();const lo=lim(min),hi=lim(max);
+    if(v>hi&&v-DAY>=lo)v-=DAY;else if(v<lo&&v+DAY<=hi)v+=DAY;v=Math.min(hi,Math.max(lo,v));
+    if(Math.floor(v/60000)!==Math.floor(t/60000))set(v);w.up()}
+  w.flush=pick;requestAnimationFrame(w.up);
+  return w;
+}
 function stepper(get,set,step,fmt,min,max,fine){
   const lim=v=>Math.min(typeof max==='function'?max():max,Math.max(typeof min==='function'?min():min,v));
   const n=dial(get,set,step,fmt,min,max);
@@ -484,16 +508,19 @@ function edit(e){
       // time: a dial (5 minutes a step, − + for one minute). The date stays out of the way unless its button is pressed.
       const day=btn(dayName(ed.t),()=>{read();ed.showDay=!ed.showDay;draw()});day.style.setProperty('--c','var(--mute)');
       let endD=null;
-      if(ed.isNew){const near=m=>Math.abs(Date.now()-ed.t-m*MIN)<90000;      // the quick way to "a while ago"; the dial below fines it
-        body.append(rowEl(lab('얼마 전?'),...[30,60,120,180].map(m=>{const x=btn(m<60?m+'분':m/60+'시간',()=>{read();ed.t=Date.now()-m*MIN;if(ed.end!==null&&ed.end<ed.t)ed.end=ed.t;draw()},near(m)?'pill fill':'pill');x.style.padding='0 11px';return x})))}
-      body.append(rowEl(lab(isLong(ed)?'시작':'시간'),...stepper(()=>ed.t,v=>{ed.t=v;if(ed.end!==null&&ed.end<v){ed.end=v;if(endD)endD.up()}day.textContent=dayName(v)},5*MIN,hm,0,soon,MIN),day));
+      let chips=()=>{};
+      if(ed.isNew){const near=m=>Math.abs(Date.now()-ed.t-m*MIN)<90000;      // the quick way to "a while ago"; the wheels below set any time
+        const cs=[30,60,120,180].map(m=>{const x=btn(m<60?m+'분':m/60+'시간',()=>{read();ed.t=Date.now()-m*MIN;if(ed.end!==null&&ed.end<ed.t)ed.end=ed.t;draw()},near(m)?'pill fill':'pill');x.style.padding='0 11px';x.m=m;return x});
+        chips=()=>cs.forEach(x=>{x.className=near(x.m)?'pill fill':'pill'});body.append(rowEl(lab('얼마 전?'),...cs))}
+      body.append(rowEl(lab(isLong(ed)?'시작':'시간'),wheel(()=>ed.t,v=>{ed.t=v;if(ed.end!==null&&ed.end<v){ed.end=v;if(endD)endD.up()}day.textContent=dayName(v);if(ed.isNew)chips()},0,soon),day));
       if(ed.showDay){const f=document.createElement('label');f.className='f';f.textContent='날짜';const inp=document.createElement('input');inp.type='date';inp.value=loc(ed.t).slice(0,10);inp.max=loc(Date.now()).slice(0,10);
         inp.onchange=()=>{const x=new Date(inp.value+'T'+loc(ed.t).slice(11)).getTime();if(!isNaN(x)){const d=Math.min(x,soon())-ed.t;ed.t+=d;if(ed.end!==null)ed.end=Math.min(ed.end+d,Math.max(ed.t,Date.now()))}read();draw()};f.append(inp);body.append(f)}
       if(isLong(ed)){
         if(ed.end===null){const t=document.createElement('span');t.textContent='진행 중';t.style.color='var(--c)';const sp=document.createElement('span');sp.className='grow';
           body.append(rowEl(lab('끝'),t,sp,btn('끝 시간 넣기',()=>{read();ed.end=Math.max(ed.t,Date.now());draw()})))}
-        else{const st=stepper(()=>ed.end,v=>{ed.end=v},5*MIN,t=>hm(t)+(dayName(t)!==dayName(ed.t)?' ('+dayName(t)+')':''),()=>ed.t,soon,MIN);endD=st[1];
-          const go=btn('진행 중',()=>{read();ed.end=null;draw()});go.style.setProperty('--c','var(--mute)');body.append(rowEl(lab('끝'),...st,go))}
+        else{const nd=document.createElement('span');nd.className='note';const ndUp=()=>{nd.textContent=dayName(ed.end)!==dayName(ed.t)?dayName(ed.end):''};ndUp();
+          endD=wheel(()=>ed.end,v=>{ed.end=v;ndUp()},()=>ed.t,soon);const up0=endD.up;endD.up=()=>{up0();ndUp()};
+          const go=btn('진행 중',()=>{read();ed.end=null;draw()});go.style.setProperty('--c','var(--mute)');body.append(rowEl(lab('끝'),endD,nd,go))}
       }
       if(unit){const ml=unit==='ml';if(ml&&!(+ed.ml>0))ed.ml=120;if(!ml&&!(+ed.v>0))ed.v=unit==='kg'?5:36.8;
         body.append(rowEl(lab(unit),...(ml?stepper(()=>+ed.ml,v=>{ed.ml=v},10,v=>String(v),0,1000):stepper(()=>+ed.v,v=>{ed.v=v},.1,v=>v.toFixed(1),unit==='kg'?.5:30,unit==='kg'?40:45))))}
@@ -503,7 +530,7 @@ function edit(e){
       if(d.ty){read();ed.kind=d.ty;if(d.ty==='feed'&&!ed.mode)ed.mode='F';draw()}
       else if(d.mo){read();ed.mode=d.mo;draw()}
       else if(d.x){c.onclick=null;closeCard()}
-      else if(d.ok){read();
+      else if(d.ok){c.querySelectorAll('.wheel').forEach(w=>w.flush());read();
         const o={id:ed.id,kind:ed.kind,t:ed.t,end:ed.t,mode:null,ml:0,v:0,name:'',gone:false};
         if(o.kind==='feed'){o.mode=ed.mode||'F';if(o.mode==='F')o.ml=Math.max(0,Math.round(+ed.ml||120))}
         if(o.kind==='temp')o.v=+ed.v||36.8;if(o.kind==='weight')o.v=+ed.v||5;if(o.kind==='med')o.name=ed.name||'약';
